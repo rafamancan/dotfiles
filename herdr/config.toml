@@ -42,8 +42,10 @@ focus_pane_right = "prefix+l"
 
 # tabs ~ tmux windows: `n` = new-window, `Tab` = next-window
 new_tab = "prefix+n"
-next_tab = "prefix+tab"
-previous_tab = "prefix+p"
+# f19/f18: giro do knob direito do Sofle (ZMK envia F19 no horário, F18 no anti-horário);
+# nem o Ghostty nem o macOS usam essas teclas, então não roubam nada das panes.
+next_tab = ["prefix+tab", "f19"]
+previous_tab = ["prefix+p", "f18"]
 switch_tab = "prefix+1..9"   # prefix+1..prefix+9 vai direto para a tab N
 cycle_pane_next = ""
 cycle_pane_previous = ""
