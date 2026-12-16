@@ -1,6 +1,6 @@
 # AYU DARK
 format = """
-[ 🐷 ](bg:#0b0e14 fg:#bfbdb6)\
+$os\
 [](bg:#AEF55C fg:#0b0e14)\
 $directory\
 [](fg:#AEF55C bg:#1c212b)\
@@ -20,6 +20,18 @@ $swift\
 [](fg:#131721 bg:#0b0e14)\
 $time\
 \n$character"""
+
+# OS icon in the first block (was a fixed 🐷). Nerd Font glyphs, like the rest.
+[os]
+disabled = false
+style = "bg:#0b0e14 fg:#bfbdb6"
+format = '[ $symbol]($style)'
+
+[os.symbols]
+Macos = "󰀵 "
+Ubuntu = "󰕈 "
+Debian = "󰣚 "
+Linux = "󰌽 "
 
 [character] # The name of the module we are configuring is 'character'
 success_symbol = '[  ❯](bold #7fd962)'
