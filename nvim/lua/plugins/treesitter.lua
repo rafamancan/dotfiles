@@ -1,77 +1,16 @@
--- ============================================================================
--- TREESITTER CONFIGURATION
--- ============================================================================
--- Advanced syntax highlighting and code understanding using Tree-sitter.
--- ============================================================================
-
+-- LazyVim configures nvim-treesitter (highlight, indent, textobjects).
+-- Only the extra parsers are listed here.
 return {
-  -- ==========================================================================
-  -- NVIM-TREESITTER - Modern syntax highlighting
-  -- ==========================================================================
   {
     "nvim-treesitter/nvim-treesitter",
-    build = ":TSUpdate",
-    event = { "BufReadPost", "BufNewFile" }, -- Lazy load on file open
     opts = {
       ensure_installed = {
-        -- Scripting
-        "lua",
-        "bash",
-
-        -- Web Development
-        "javascript",
-        "typescript",
-        "tsx",
-        "html",
-        "css",
-        "scss",
-
-        -- PHP/Laravel
-        "php",
-        "php_only",
-        "phpdoc",
-        "blade",
-
-        -- Data formats
-        "json",
-        "yaml",
-
-        -- Documentation
-        "markdown",
-        "markdown_inline",
-
-        -- Other
-        "regex",
-        "sql",
-        "dockerfile",
-        "gitignore",
-      },
-      highlight = {
-        enable = true,
-      },
-      indent = {
-        enable = true,
+        "lua", "bash",
+        "javascript", "typescript", "tsx", "html", "css", "scss",
+        "php", "php_only", "phpdoc", "blade",
+        "json", "yaml", "markdown", "markdown_inline",
+        "regex", "sql", "dockerfile", "gitignore",
       },
     },
-    dependencies = {
-      -- Context-aware commenting
-      {
-        "JoosepAlviste/nvim-ts-context-commentstring",
-        opts = {
-          enable_autocmd = false,
-        },
-      },
-      -- Enhanced text objects
-      "nvim-treesitter/nvim-treesitter-textobjects",
-    },
-  },
-
-  -- ==========================================================================
-  -- TREESITTER CONTEXT - Disabled for performance
-  -- ==========================================================================
-  {
-    "nvim-treesitter/nvim-treesitter-context",
-    enabled = false, -- Disable to reduce overhead
   },
 }
-

@@ -101,45 +101,4 @@ return {
     opts = {},
     dependencies = { "nvim-tree/nvim-web-devicons" },
   },
-
-  -- ==========================================================================
-  -- TOGGLETERM - Better terminal integration
-  -- ==========================================================================
-  {
-    "akinsho/toggleterm.nvim",
-    version = "*",
-    cmd = { "ToggleTerm" },
-    keys = { "<c-t>" },
-    opts = {
-      size = 15,
-      direction = "float",
-      open_mapping = [[<c-t>]],
-      float_opts = {
-        border = "curved",
-        width = 120,
-        height = 30,
-      },
-    },
-  },
-
-  -- ==========================================================================
-  -- LAZYGIT - Git UI
-  -- ==========================================================================
-  {
-    "kdheepak/lazygit.nvim",
-    cmd = {
-      "LazyGit",
-      "LazyGitConfig",
-      "LazyGitCurrentFile",
-      "LazyGitFilter",
-      "LazyGitFilterCurrentFile",
-    },
-    dependencies = {
-      "nvim-telescope/telescope.nvim",
-      "nvim-lua/plenary.nvim",
-    },
-    config = function()
-      require("telescope").load_extension("lazygit")
-    end,
-  },
 }

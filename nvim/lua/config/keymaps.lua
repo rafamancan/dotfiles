@@ -1,95 +1,29 @@
--- ============================================================================
--- KEYMAPS CONFIGURATION
--- ============================================================================
--- All custom keybindings organized by category.
--- Leader key is <Space> (configured in options.lua)
--- ============================================================================
+-- Only what LazyVim does not already provide:
+-- https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/keymaps.lua
+-- (<C-s>, <leader>bd/bo, <leader>gg, <leader>cf, visual < > and <Esc> come from LazyVim)
 
-local opts = { noremap = true, silent = true }
+local map = vim.keymap.set
 
--- ============================================================================
--- GENERAL
--- ============================================================================
-vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR>", { desc = "Clear search highlight" })
+map("n", "<leader>xd", vim.diagnostic.setloclist, { desc = "Diagnostics to loclist" })
 
--- ============================================================================
--- DIAGNOSTICS
--- ============================================================================
-vim.keymap.set("n", "<leader>xd", vim.diagnostic.setloclist, { desc = "Open diagnostic quickfix list" })
+-- Terminal
+map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
+map({ "n", "t" }, "<C-t>", function()
+  Snacks.terminal.toggle(nil, { win = { position = "float", width = 0.8, height = 0.7, border = "rounded" } })
+end, { desc = "Toggle terminal (float)" })
 
--- ============================================================================
--- TERMINAL
--- ============================================================================
-vim.keymap.set("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
-vim.keymap.set("n", "<C-t>", ":ToggleTerm<CR>", { desc = "Toggle Terminal" })
-vim.keymap.set("t", "<C-t>", "<C-\\><C-n>:ToggleTerm<CR>", { desc = "Toggle Terminal from terminal mode" })
+-- Buffers
+map("n", "<TAB>", "<cmd>bnext<cr>", { silent = true, desc = "Next buffer" })
+map("n", "<S-TAB>", "<cmd>bprevious<cr>", { silent = true, desc = "Previous buffer" })
 
--- ============================================================================
--- WINDOW NAVIGATION
--- ============================================================================
--- Using vim-tmux-navigator plugin for C-h/j/k/l (seamless tmux/nvim navigation)
+-- Editing
+map("n", "<C-a>", "gg<S-v>G", { desc = "Select all" })
+map("n", "<c-f>", "<cmd>HopPattern<cr>", { desc = "Hop to pattern" })
+map("n", "<leader>rl", ":s//g<Left><Left>", { desc = "Replace in line" })
+map("n", "<leader>rf", ":%s//g<Left><Left>", { desc = "Replace in file" })
+map("n", "<leader>ta", "<cmd>AerialToggle<cr>", { desc = "Toggle Aerial (outline)" })
+map("n", "dw", 'vb"_d', { desc = "Delete word backwards" })
 
--- ============================================================================
--- BUFFER NAVIGATION
--- ============================================================================
-vim.keymap.set("n", "<TAB>", ":bnext<CR>", opts)
-vim.keymap.set("n", "<S-TAB>", ":bprevious<CR>", opts)
-vim.keymap.set("n", "<leader>bd", ":bdelete<CR>", { desc = "Delete buffer" })
-vim.keymap.set("n", "<leader>bo", ":%bd|e#|bd#<CR>", { desc = "Close all buffers except current" })
-
--- ============================================================================
--- FILE OPERATIONS
--- ============================================================================
-vim.keymap.set("n", "<C-s>", ":w<CR>", { desc = "Save file" })
-
--- ============================================================================
--- SELECTION
--- ============================================================================
-vim.keymap.set("n", "<C-a>", "gg<S-v>G", { desc = "Select all" })
-
--- ============================================================================
--- SEARCH
--- ============================================================================
-vim.keymap.set("n", "<c-f>", "<cmd>HopPattern<CR>", { noremap = false, desc = "Hop to pattern" })
-
--- ============================================================================
--- SEARCH AND REPLACE
--- ============================================================================
-vim.keymap.set("n", "<leader>rl", ":s//g<LEFT><LEFT>", { desc = "Replace in line" })
-vim.keymap.set("n", "<leader>rf", ":%s//g<LEFT><LEFT>", { desc = "Replace in file" })
-
--- ============================================================================
--- GIT
--- ============================================================================
-vim.keymap.set("n", "<leader>gg", ":LazyGit<CR>", { desc = "LazyGit" })
-
--- ============================================================================
--- CODE NAVIGATION
--- ============================================================================
-vim.keymap.set("n", "<leader>ta", ":AerialToggle<CR>", { desc = "Toggle Aerial (code outline)" })
-
--- ============================================================================
--- VISUAL MODE ENHANCEMENTS
--- ============================================================================
--- Stay in indent mode after indenting
-vim.keymap.set("v", "<", "<gv", opts)
-vim.keymap.set("v", ">", ">gv", opts)
-
--- Paste without overwriting register
-vim.keymap.set("v", "p", '"_dP', { desc = "Paste without yanking" })
-
--- Move selected text up and down
-vim.keymap.set("v", "J", ":m '>+1<CR>gv=gv", { desc = "Move selection down" })
-vim.keymap.set("v", "K", ":m '<-2<CR>gv=gv", { desc = "Move selection up" })
-
--- ============================================================================
--- TEXT EDITING
--- ============================================================================
-vim.keymap.set("n", "dw", 'vb"_d', { desc = "Delete word backwards" })
-
--- ============================================================================
--- CODE FORMATTING
--- ============================================================================
-vim.keymap.set("n", "<leader>cf", function()
-  require("config.formatting").format_buffer()
-end, { desc = "Format current buffer" })
+map("v", "p", '"_dP', { desc = "Paste without yanking" })
+map("v", "J", ":m '>+1<CR>gv=gv", { desc = "Move selection down" })
+map("v", "K", ":m '<-2<CR>gv=gv", { desc = "Move selection up" })

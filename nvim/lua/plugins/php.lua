@@ -1,138 +1,47 @@
--- ============================================================================
--- PHP DEVELOPMENT CONFIGURATION
--- ============================================================================
--- Complete PHP development setup including LSP, Laravel tools, testing, and debugging.
--- ============================================================================
+-- PHP / Laravel on top of lazyvim.plugins.extras.lang.php (intelephense).
+
+--- Project root of a buffer (directory with composer.json).
+local function php_root(buf)
+  return vim.fs.root(buf, { "composer.json" })
+end
+
+local function exists(path)
+  return vim.uv.fs_stat(path) ~= nil
+end
 
 return {
-  -- ==========================================================================
-  -- DUAL LSP SETUP: Intelephense + Phpactor
-  -- ==========================================================================
-  -- Intelephense: Primary LSP for completion, hover, diagnostics (with premium license)
-  -- Phpactor: Refactoring tools (extract method, generate code, etc)
+  -- LSP: Intelephense (premium licence)
   {
     "neovim/nvim-lspconfig",
     opts = {
       servers = {
-        -- Apply performance settings to all servers
-        ["*"] = {
-          capabilities = {
-            workspace = {
-              didChangeWatchedFiles = {
-                dynamicRegistration = false, -- Disable file watching for better performance
-              },
-            },
-          },
-        },
-        -- Disable phpactor (using only Intelephense)
-        phpactor = {
-          enabled = false, -- Disabled: causes false positives with Laravel
-          -- Disable diagnostics/linting (let Intelephense handle that)
-          init_options = {
-            ["language_server_phpstan.enabled"] = false,
-            ["language_server_psalm.enabled"] = false,
-          },
-          handlers = {
-            -- Disable phpactor hover and references (let Intelephense handle it)
-            ["textDocument/hover"] = function() end,
-            ["textDocument/references"] = function() end,
-          },
-        },
-        -- Enable and configure Intelephense (primary LSP for completion/diagnostics)
         intelephense = {
-          enabled = true, -- Explicitly enable intelephense
-          -- Optimize LSP performance
-          flags = {
-            debounce_text_changes = 200, -- Debounce text changes (ms)
-          },
-          -- Force re-indexing on startup
           init_options = {
-            clearCache = false, -- Set to true temporarily if you need to force re-index
-            licenceKey = vim.fn.expand("~/.config/intelephense/licence.txt"), -- Premium license
+            licenceKey = vim.fn.expand("~/.config/intelephense/licence.txt"),
           },
           settings = {
             intelephense = {
-              -- Premium license: Intelephense automatically reads from ~/.config/intelephense/licence.txt
-              -- PHP extension stubs for better autocomplete
               stubs = {
-                -- Core PHP
-                "apache",
-                "bcmath",
-                "Core",
-                "curl",
-                "date",
-                "dom",
-                "fileinfo",
-                "filter",
-                "gd",
-                "hash",
-                "iconv",
-                "json",
-                "libxml",
-                "mbstring",
-                "mysqli",
-                "openssl",
-                "pcre",
-                "PDO",
-                "pdo_mysql",
-                "Phar",
-                "SimpleXML",
-                "soap",
-                "sockets",
-                "sodium",
-                "SPL",
-                "standard",
-                "superglobals",
-                "tokenizer",
-                "xml",
-                "xmlreader",
-                "xmlwriter",
-                "zip",
-                "zlib",
-                -- Frameworks
-                "laravel",
-                -- Custom stubs path
-                ".stubs/laravel-helpers.php",
+                "apache", "bcmath", "Core", "curl", "date", "dom", "fileinfo", "filter", "gd", "hash",
+                "iconv", "json", "libxml", "mbstring", "mysqli", "openssl", "pcre", "PDO", "pdo_mysql",
+                "Phar", "SimpleXML", "soap", "sockets", "sodium", "SPL", "standard", "superglobals",
+                "tokenizer", "xml", "xmlreader", "xmlwriter", "zip", "zlib",
+                "laravel", ".stubs/laravel-helpers.php",
               },
               files = {
-                maxSize = 1000000, -- 1MB max file size for indexing (faster)
+                maxSize = 1000000,
                 associations = { "*.php", "*.phtml" },
                 exclude = {
-                  "**/.git/**",
-                  "**/.svn/**",
-                  "**/.hg/**",
-                  "**/CVS/**",
-                  "**/.DS_Store/**",
-                  "**/node_modules/**",
-                  "**/bower_components/**",
-                  "**/vendor/**/Tests/**",
-                  "**/vendor/**/tests/**",
-                  "**/vendor/**/test/**",
-                  "**/vendor/**/*Test.php",
-                  "**/vendor/**/docs/**",
-                  "**/vendor/**/doc/**",
-                  "**/vendor/**/examples/**",
-                  "**/vendor/**/example/**",
-                  "**/.history/**",
-                  "**/storage/**",
-                  "**/cache/**",
+                  "**/.git/**", "**/node_modules/**", "**/.history/**", "**/storage/**", "**/cache/**",
+                  "**/vendor/**/Tests/**", "**/vendor/**/tests/**", "**/vendor/**/test/**",
+                  "**/vendor/**/*Test.php", "**/vendor/**/docs/**", "**/vendor/**/doc/**",
+                  "**/vendor/**/examples/**", "**/vendor/**/example/**",
                 },
               },
-              diagnostics = {
-                enable = true,
-                run = "onSave", -- Only run diagnostics on save
-                embeddedLanguages = true,
-              },
-              format = {
-                enable = false, -- Disable LSP formatting (using custom formatter)
-              },
-              environment = {
-                phpVersion = "8.2.0", -- Target PHP version
-                includePaths = { "vendor" }, -- Include vendor for better resolution
-              },
-              telemetry = {
-                enabled = false,
-              },
+              diagnostics = { enable = true, run = "onSave", embeddedLanguages = true },
+              format = { enable = false }, -- conform handles formatting
+              environment = { phpVersion = "8.2.0", includePaths = { "vendor" } },
+              telemetry = { enabled = false },
               completion = {
                 triggerParameterHints = true,
                 insertUseDeclaration = true,
@@ -145,128 +54,76 @@ return {
     },
   },
 
-  -- ==========================================================================
-  -- DISABLE DEFAULT FORMATTERS
-  -- ==========================================================================
-  -- We use custom PHP formatting (config.formatting module)
+  -- Format (<leader>cf): the project's own tool.
+  --   .php-cs-fixer(.dist).php in the root -> phpcbf PSR12 (indentation, if vendor/bin/phpcbf exists)
+  --                                           + php-cs-fixer (project rules)
+  --   otherwise                             -> Laravel Pint
   {
     "stevearc/conform.nvim",
-    optional = true,
     opts = function(_, opts)
+      local util = require("conform.util")
       opts.formatters_by_ft = opts.formatters_by_ft or {}
-      opts.formatters_by_ft.php = nil -- Disable conform for PHP
+      opts.formatters_by_ft.php = function(buf)
+        local root = php_root(buf)
+        if root and (exists(root .. "/.php-cs-fixer.php") or exists(root .. "/.php-cs-fixer.dist.php")) then
+          local chain = exists(root .. "/vendor/bin/phpcbf") and { "phpcbf" } or {}
+          table.insert(chain, "php_cs_fixer")
+          return chain
+        end
+        return { "pint" }
+      end
+      opts.formatters = opts.formatters or {}
+      local cwd = util.root_file({ "composer.json" })
+      opts.formatters.pint = { cwd = cwd }
+      opts.formatters.phpcbf = { cwd = cwd, prepend_args = { "--standard=PSR12" } }
+      -- php-cs-fixer refuses PHP newer than it supports (local PHP is 8.6).
+      opts.formatters.php_cs_fixer = { env = { PHP_CS_FIXER_IGNORE_ENV = "1" } }
     end,
   },
 
-  -- ==========================================================================
-  -- DISABLE DEFAULT LINTERS
-  -- ==========================================================================
-  -- LazyVim extras.lang.php enables phpcs by default, we disable it
+  -- Lint: PHPStan on save, only when the project has a phpstan config and vendor/bin/phpstan.
+  -- (phpcs from the LazyVim extra is turned off.)
   {
     "mfussenegger/nvim-lint",
-    optional = true,
     opts = function(_, opts)
       opts.linters_by_ft = opts.linters_by_ft or {}
-      opts.linters_by_ft.php = {} -- Empty array disables linters for PHP
-    end,
-  },
+      opts.linters_by_ft.php = {}
 
-  -- ==========================================================================
-  -- IMPROVED PHP SYNTAX HIGHLIGHTING
-  -- ==========================================================================
-  {
-    "StanAngeloff/php.vim",
-    ft = "php", -- Only load for PHP files
-  },
-
-  -- ==========================================================================
-  -- LARAVEL.NVIM - Laravel development tools
-  -- ==========================================================================
-  {
-    "adalessa/laravel.nvim",
-    dependencies = {
-      "nvim-telescope/telescope.nvim",
-      "tpope/vim-dotenv",
-      "MunifTanjim/nui.nvim",
-    },
-    cmd = { "Sail", "Artisan", "Composer", "Npm", "Yarn", "Laravel" },
-    keys = {
-      { "<leader>la", ":Laravel artisan<cr>", desc = "Laravel: Artisan commands" },
-      { "<leader>lr", ":Laravel routes<cr>", desc = "Laravel: Routes" },
-      { "<leader>lm", ":Laravel related<cr>", desc = "Laravel: Related files" },
-    },
-    cond = function()
-      return vim.fn.filereadable("artisan") == 1
-    end,
-    config = function()
-      require("laravel").setup({
-        lsp_server = "intelephense",
-        features = {
-          null_ls = {
-            enable = false, -- Using custom formatting setup
-          },
-        },
+      vim.api.nvim_create_autocmd("BufWritePost", {
+        group = vim.api.nvim_create_augroup("php_phpstan", { clear = true }),
+        pattern = "*.php",
+        callback = function(ev)
+          local root = vim.fs.root(ev.buf, { "phpstan.neon", "phpstan.neon.dist" })
+          local bin = root and root .. "/vendor/bin/phpstan"
+          if not bin or vim.fn.executable(bin) == 0 then
+            return
+          end
+          local lint = require("lint")
+          lint.linters.phpstan.cmd = bin
+          lint.try_lint("phpstan", { cwd = root })
+        end,
       })
     end,
   },
 
-  -- ==========================================================================
-  -- NEOTEST-PEST - Testing with Pest
-  -- ==========================================================================
+  -- Laravel: pickers via Snacks. Loads only inside a Laravel project.
   {
-    "nvim-neotest/neotest",
-    optional = true,
-    dependencies = {
-      "V13Axel/neotest-pest",
-    },
-    opts = function(_, opts)
-      opts.adapters = opts.adapters or {}
-      table.insert(
-        opts.adapters,
-        require("neotest-pest")({
-          pest_cmd = function()
-            return vim.fn.getcwd() .. "/vendor/bin/pest"
-          end,
-          parallel = 16, -- Enable parallel test execution
-        })
-      )
+    "adalessa/laravel.nvim",
+    dependencies = { "MunifTanjim/nui.nvim", "nvim-lua/plenary.nvim", "nvim-neotest/nvim-nio" },
+    ft = { "php", "blade" },
+    event = { "BufEnter composer.json" },
+    cond = function()
+      return vim.fn.filereadable("artisan") == 1
     end,
-  },
-
-  -- ==========================================================================
-  -- XDEBUG - PHP Debugging with DAP
-  -- ==========================================================================
-  {
-    "mfussenegger/nvim-dap",
-    optional = true,
-    dependencies = {
-      {
-        "mason.nvim",
-        opts = { ensure_installed = { "php-debug-adapter" } },
-      },
+    keys = {
+      { "<leader>ll", function() Laravel.pickers.laravel() end, desc = "Laravel: Picker" },
+      { "<leader>la", function() Laravel.pickers.artisan() end, desc = "Laravel: Artisan" },
+      { "<leader>lr", function() Laravel.pickers.routes() end, desc = "Laravel: Routes" },
+      { "<leader>lm", function() Laravel.pickers.related() end, desc = "Laravel: Related files" },
+      { "<leader>lk", function() Laravel.pickers.make() end, desc = "Laravel: Make" },
     },
-    opts = function()
-      local dap = require("dap")
-
-      -- Configure PHP debug adapter
-      dap.adapters.php = {
-        type = "executable",
-        command = "node",
-        args = { vim.fn.stdpath("data") .. "/mason/packages/php-debug-adapter/extension/out/phpDebug.js" },
-      }
-
-      -- Configure debug configurations
-      dap.configurations.php = {
-        {
-          type = "php",
-          request = "launch",
-          name = "Listen for Xdebug",
-          port = 9003, -- Xdebug 3 default port
-          pathMappings = {
-            ["/var/www/html"] = "${workspaceFolder}", -- Docker path mapping
-          },
-        },
-      }
-    end,
+    opts = {
+      features = { pickers = { provider = "snacks" } },
+    },
   },
 }
