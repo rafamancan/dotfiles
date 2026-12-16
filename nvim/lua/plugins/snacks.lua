@@ -4,6 +4,9 @@
 -- Dashboard, picker, and UI enhancements.
 -- ============================================================================
 
+-- Excluded from every file/grep picker, even with `ignored = true`.
+local ALWAYS_EXCLUDE = { ".worktrees", ".claude/worktrees" }
+
 -- Custom dashboard logo
 local logo = [[
             ██████╗  █████╗ ███████╗ █████╗ ███╗   ███╗ █████╗ ███╗   ██╗ ██████╗ █████╗ ███╗   ██╗
@@ -70,9 +73,14 @@ return {
       -- ======================================================================
       -- PICKER
       -- ======================================================================
+      -- Agent worktrees (.worktrees, .claude/worktrees: one full repo copy each) are never searched.
       picker = {
         sources = {
+          files = { exclude = ALWAYS_EXCLUDE },
+          grep = { exclude = ALWAYS_EXCLUDE },
+          grep_word = { exclude = ALWAYS_EXCLUDE },
           explorer = {
+            exclude = ALWAYS_EXCLUDE,
             layout = { layout = { position = "right" } },
           },
         },
@@ -89,7 +97,7 @@ return {
           Snacks.picker.files({
             hidden = true,
             ignored = true,
-            exclude = {
+            exclude = vim.list_extend(vim.deepcopy(ALWAYS_EXCLUDE), {
               -- Dependencies
               "**/node_modules/**",
               "vendor/*",
@@ -111,7 +119,7 @@ return {
               "*.png",
               "*.jpg",
               "*.jpeg",
-            },
+            }),
           })
         end,
         desc = "Find Files",

@@ -32,7 +32,7 @@ return {
                 maxSize = 1000000,
                 associations = { "*.php", "*.phtml" },
                 exclude = {
-                  "**/.git/**", "**/node_modules/**", "**/.history/**", "**/storage/**", "**/cache/**",
+                  "**/.git/**", "**/.worktrees/**", "**/.claude/worktrees/**", "**/node_modules/**", "**/.history/**", "**/storage/**", "**/cache/**",
                   "**/vendor/**/Tests/**", "**/vendor/**/tests/**", "**/vendor/**/test/**",
                   "**/vendor/**/*Test.php", "**/vendor/**/docs/**", "**/vendor/**/doc/**",
                   "**/vendor/**/examples/**", "**/vendor/**/example/**",
