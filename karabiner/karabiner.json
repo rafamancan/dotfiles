@@ -4,7 +4,7 @@
             "complex_modifications": {
                 "rules": [
                     {
-                        "description": "Cmd+T alterna o foco OpenBot <-> Ghostty",
+                        "description": "Ctrl+T alterna o foco OpenBot <-> Ghostty",
                         "manipulators": [
                             {
                                 "type": "basic",
@@ -20,7 +20,7 @@
                                     "key_code": "t",
                                     "modifiers": {
                                         "mandatory": [
-                                            "command"
+                                            "control"
                                         ]
                                     }
                                 },
@@ -44,7 +44,7 @@
                                     "key_code": "t",
                                     "modifiers": {
                                         "mandatory": [
-                                            "command"
+                                            "control"
                                         ]
                                     }
                                 },
